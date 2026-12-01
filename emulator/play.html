@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#game{width:100%;height:100%}
+/* EmulatorJS's own toolbar repeats Play's buttons: it stays out of sight until the pointer is over the game */
+.ejs_menu_bar{opacity:0;transition:opacity .2s}#game:hover .ejs_menu_bar,.ejs_menu_bar:focus-within{opacity:1}@media (hover:none){.ejs_menu_bar{display:none!important}}
+.pl-unlock{position:fixed;inset:0;margin:auto;width:max-content;height:max-content;padding:14px 22px;border-radius:999px;border:2px solid #ffcb05;background:rgba(10,14,24,.88);color:#fff;font:700 18px system-ui,sans-serif;cursor:pointer;z-index:99999;box-shadow:0 8px 30px rgba(0,0,0,.5)}</style>
+<link rel="stylesheet" href="play-input.css?v=5">
+</head>
+<body>
+<div id="game"></div>
+<script src="play-input.js?v=11"></script>
+<script src="play-rewind.js?v=1"></script>
+<script src="play.js?v=37"></script>
+</body>
+</html>

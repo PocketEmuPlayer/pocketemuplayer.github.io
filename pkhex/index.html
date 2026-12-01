@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>PKHeX legality check</title></head><body>
+<!-- Runs PKHeX.Core (GPL-3.0) compiled to WebAssembly. The save library page talks to it with postMessage:
+     {id, b64, name} in, {id, result} out. Nothing leaves the browser. -->
+<script src="_framework/blazor.webassembly.js" autostart="false"></script>
+<script>
+ let ready = null;
+ const start = () => ready || (ready = Blazor.start().then(() => parent.postMessage({ pklegal: 'ready' }, location.origin)));
+ addEventListener('message', async e => {
+  if (e.origin !== location.origin || !e.data || !e.data.pklegalCheck) return;
+  const { id, b64, name } = e.data.pklegalCheck;
+  try { await start(); const r = await DotNet.invokeMethodAsync('PkLegal', 'Check', b64, name || 'save.sav'); parent.postMessage({ pklegal: 'result', id, result: JSON.parse(r) }, location.origin); }
+  catch (err) { parent.postMessage({ pklegal: 'result', id, result: { ok: false, error: String(err && err.message || err) } }, location.origin); }
+ });
+ start();
+</script></body></html>

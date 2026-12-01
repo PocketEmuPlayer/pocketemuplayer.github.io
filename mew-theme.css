@@ -1,0 +1,79 @@
+/* Sky and cloud palette drawn from the Mew welcome screen. */
+:root{--bg:#081832;--panel:#102848;--panel2:#143458;--panel3:#0b203c;--line:#315a80;--text:#f3faff;--muted:#b1cce2;--cyan:#80ddff;--blue:#4d9fff;--purple:#d9baf4;--green:#9ee2d7;color-scheme:dark}
+body.px-app{background:linear-gradient(155deg,#071a38 0%,#0a315a 55%,#0b4268 100%) fixed!important;color:var(--text)}
+body.px-app .side{background:#071a34!important;border-color:#284e74}
+body.px-app .topbar{background:#0a2340f2;border-color:#315a80}
+body.px-app .card{background:#102b4b!important;border-color:#315a80!important}
+body.px-app .card.dim{background:#0b213c!important}
+body.px-app .nav button.on{background:#60c9ff24!important;border-color:#78d9ff80!important;color:#eefaff!important}
+#nav button.on,#nav button.on span{color:#eefaff!important}
+body.px-app .nav button:hover{background:#17446a!important;color:#fff}
+body.px-app .brand small,.px-nav-search label,body.px-app .navgroup{color:#a9c9e0}
+.px-brand-mark{background:#8ddfff;border-color:#8ddfff;color:#082746}
+body.px-app .eyebrow,.px-section-label,.px-overline,.px-large-icon,.px-route-icon,.px-icon,.px-step-number{color:#83dfff}
+.px-route-icon,.px-icon{border-color:#5db7e475;background:#5abdf21a}
+body.px-app .btn{background:#173d60!important;border-color:#5382a8;color:#f2fbff!important}
+body.px-app .btn:hover{background:#215782!important;border-color:#8bdcff}
+body.px-app .btn.primary{background:#8edfff!important;border-color:#8edfff;color:#062640!important}
+body.px-app .btn.primary:hover{background:#c5f1ff!important}
+body.px-app .btn.danger{color:#ffd3de!important;border-color:#c27a8c}
+body.px-app :focus-visible{outline-color:#9fe8ff!important}
+body.px-app input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),body.px-app select,body.px-app textarea,.px-nav-search input{background:#0a213c;border-color:#497393;color:#f4fbff}
+body.px-app input[type=checkbox],body.px-app input[type=radio]{accent-color:#71d3ff}
+body.px-app .field,body.px-app .statfield,body.px-app .stat,body.px-app .kv,body.px-app .friendly{background:#0d2948;border-color:#315a80}
+body.px-app .page-hero,.px-section,.px-jumps,.px-guide,.px-footer,.px-page-index{border-color:#315a80!important}
+.px-session{background:linear-gradient(145deg,#1e6090,#10385e 75%);border-color:#5eadd4}
+.px-feature{background:#102e50;border-color:#315a80;color:#f3faff}
+.px-feature:hover{background:#17486e;border-color:#83dfff}
+.px-feature-copy>span:last-child,.px-welcome p,.px-small,.px-section-heading p,.px-guide p{color:#bdd4e5!important}
+.px-open,.px-jumps a:hover,.px-page-index button:hover{color:#9be5ff}
+.px-empty{background:#65cfff0c;border-color:#5289ae}
+.px-record,.px-app .ft-item-card,.px-app .ft-sector,.px-app .ft-health,.px-app .ft-badge{background:#10304f;border-color:#315a80}
+.px-record:hover{background:#17486e;border-color:#83dfff}
+.px-app .dialog,.px-app .dialoghead{background:#102b4b;border-color:#497da2}
+body.px-app .notice{background:#143856!important;border-color:#477fa5}
+body.px-app .notice.warn{background:#473b20!important;border-color:#b69c57;color:#fff0bf}
+body.px-app .notice.good{background:#15413d!important;border-color:#60a89d;color:#d7fff7}
+body.px-app .notice.bad{background:#492632!important;border-color:#b9697d;color:#ffe3eb}
+body.px-app .pill{background:#163a5b;border-color:#477a9c;color:#d9efff}
+body.px-app .px-dex-entry{background:#102e50;border-color:#315a80}
+body.px-app .px-dex-entry.owned{background:linear-gradient(145deg,#1b5a7a,#10304f);border-color:#70cce5}
+body.px-app .px-dex-stats div{background:#143b5c;border-color:#467fa2}
+body.px-app .px-dex-stats b{color:#c7f2ff}
+body.px-app .spritebox{background:#123957;border-color:#477c9b}
+.px-skip{background:#9be5ff;color:#062640}
+
+body.px-app .prelaunch-usage{background:#102e50!important;border-color:#315a80!important} body.px-app .prelaunch-usage-card{background:#0c2744!important;border-color:#315a80!important} body.px-app .prelaunch-usage-note strong{color:#a8e8ff!important}
+
+/* One Poké Ball replaces the old letter tile and decorative duplicate. */
+body.px-app .brand::before,body.px-app .brand::after{display:none!important;content:none!important}
+body.px-app .brand .px-brand-ball{display:block;flex:0 0 34px;width:34px;height:38px;object-fit:contain;image-rendering:pixelated}
+
+/* Keep save coverage statuses readable in the narrow sidebar card. */
+.px-compat-row{grid-template-columns:minmax(0,1fr) auto!important;align-items:start;background:#0b203c!important;border-color:#315a80!important}.px-compat-row strong{grid-column:1/-1}.px-compat-row .pill{white-space:normal;text-align:center;max-width:145px}
+
+/* Save-specific visual context does not alter save compatibility. */
+body.px-app[data-game-theme]{--panel:color-mix(in srgb,var(--game-hue) 30%,#091426);--panel2:color-mix(in srgb,var(--game-hue) 40%,#091426);--panel3:color-mix(in srgb,var(--game-hue) 20%,#091426);--line:color-mix(in srgb,var(--game-hue) 60%,#9aa8bc);--cyan:var(--game-accent);--blue:var(--game-accent);background:linear-gradient(145deg,#091426,color-mix(in srgb,var(--game-hue) 55%,#091426)) fixed!important}
+body.px-app[data-game-theme] .side,body.px-app[data-game-theme] .topbar{background:color-mix(in srgb,var(--game-hue) 20%,#091426)!important;border-color:var(--line)!important}
+body.px-app[data-game-theme] .card,body.px-app[data-game-theme] .px-feature,body.px-app[data-game-theme] .px-session,body.px-app[data-game-theme] .dialog,body.px-app[data-game-theme] .dialoghead{background:var(--panel)!important;border-color:var(--line)!important}
+body.px-app[data-game-theme] .btn.primary{background:var(--game-accent)!important;border-color:var(--game-accent)!important;color:#101a2a!important}
+body.px-app[data-game-theme] .eyebrow,body.px-app[data-game-theme] .px-section-label,body.px-app[data-game-theme] .px-icon,body.px-app[data-game-theme] .px-route-icon{color:var(--game-accent)!important}
+body.px-app[data-game-theme] .nav button.on{background:color-mix(in srgb,var(--game-hue) 55%,transparent)!important;border-color:var(--game-accent)!important}
+#game-theme-context{margin:12px 10px;padding:10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+/* A different interface language for each hardware era, with a region scene on every page. */
+.game-world-banner{position:relative;display:flex;min-height:142px;overflow:hidden;isolation:isolate;margin:0 0 24px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(105deg,color-mix(in srgb,var(--game-hue) 58%,#071321),color-mix(in srgb,var(--game-hue) 26%,#0c1730));box-shadow:0 14px 40px #0003}
+.game-world-copy{z-index:2;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:20px 28px;min-width:0;max-width:70%}.game-world-kicker{color:var(--game-accent);font-size:10px;font-weight:850;letter-spacing:.2em}.game-world-copy strong{color:#fff;font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.03em}.game-world-subtitle{font-size:12px;color:#e4eaf6;overflow-wrap:anywhere}.game-world-art{position:absolute;inset:0 0 0 37%;overflow:hidden}.game-world-art svg{width:100%;height:100%;opacity:.65}.game-world-sun{fill:var(--game-accent);opacity:.48}.game-world-land{fill:var(--game-accent);opacity:.25}.game-world-number{position:absolute;bottom:10px;right:20px;color:var(--game-accent);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+body.px-app[data-game-theme] .px-welcome{border:1px solid var(--line);border-radius:18px;padding:32px;margin-bottom:22px;background:linear-gradient(120deg,color-mix(in srgb,var(--game-hue) 27%,#091426),#091426e8)}
+body.px-app[data-game-theme] .px-session{border-left:4px solid var(--game-accent)!important}
+body.px-app[data-game-theme] .px-feature,body.px-app[data-game-theme] .card,body.px-app[data-game-theme] .notice,body.px-app[data-game-theme] .px-record,body.px-app[data-game-theme] .lib-archive,body.px-app[data-game-theme] .lib-mon{border-color:var(--line)!important}
+body.px-app[data-game-theme] .px-feature:hover,body.px-app[data-game-theme] .btn:hover{border-color:var(--game-accent)!important}
+body.px-app[data-game-era=classic] .game-world-banner,body.px-app[data-game-era=classic] .card,body.px-app[data-game-era=classic] .px-feature{border-radius:3px;box-shadow:inset 0 0 0 2px #0008,4px 4px 0 #0006}
+body.px-app[data-game-era=classic] .game-world-banner{border:3px double var(--game-accent);background-image:repeating-linear-gradient(0deg,transparent 0 3px,#0002 3px 4px)}
+body.px-app[data-game-era=gba] .game-world-banner,body.px-app[data-game-era=gba] .card{border-radius:8px;box-shadow:inset 0 0 0 2px #ffffff12,0 5px 0 #0005}
+body.px-app[data-game-era=gba] .game-world-banner{border:2px solid var(--game-accent)}
+body.px-app[data-game-era=ds] .game-world-banner{border-radius:5px 20px 5px 20px;border-left:6px solid var(--game-accent)}
+body.px-app[data-game-era=ds] .px-feature{border-radius:4px 14px 4px 14px}
+body.px-app[data-game-era=modern] .game-world-banner{border-radius:22px 7px 22px 7px}.game-world-banner:after{content:'';position:absolute;top:0;right:0;width:9%;height:100%;background:var(--game-accent);opacity:.1;transform:skewX(-25deg) translateX(35%)}
+body.px-app[data-game-era=frontier] .game-world-banner{border-radius:2px;border:2px solid var(--game-accent);box-shadow:inset 0 0 0 5px #0005}.game-world-banner .game-world-copy{z-index:3}
+@media(max-width:800px){.game-world-banner{min-height:115px;margin-bottom:16px}.game-world-copy{padding:15px 18px;max-width:78%}.game-world-art{left:28%;opacity:.68}.game-world-number{display:none}body.px-app[data-game-theme] .px-welcome{padding:20px;gap:18px}.game-world-copy strong{font-size:23px}}
+/* Return visits open in the last selected game context. */

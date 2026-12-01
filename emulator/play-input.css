@@ -1,0 +1,68 @@
+/* play-input.css — the chooser, the button editor and the console-shaped touch pads (play-input.js). */
+.pi-overlay{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(5,8,14,.72);backdrop-filter:blur(3px);font:14px/1.4 system-ui,sans-serif;color:#fff;padding:12px;box-sizing:border-box;overflow:auto;overflow-x:hidden}
+.pi-card{background:#111826;border:2px solid #ffcb05;border-radius:18px;padding:18px;max-width:640px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.pi-card h2{margin:0 0 10px;font-size:20px;text-align:center}
+.pi-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.pi-opt{display:grid;gap:4px;justify-items:center;text-align:center;background:#1b2436;border:1px solid #3a4763;border-radius:14px;color:#fff;padding:14px 10px;cursor:pointer;font:inherit}
+.pi-opt:hover,.pi-opt:focus-visible{border-color:#ffcb05;outline:none}.pi-opt b{font-size:16px}.pi-opt small{color:#b9c3d6;font-size:12px}.pi-ico{font-size:30px}
+.pi-rem{display:flex;gap:8px;justify-content:center;margin-top:12px;color:#cdd5e3}
+.pi-link{display:block;margin:10px auto 0;background:none;border:0;color:#ffcb05;text-decoration:underline;cursor:pointer;font:inherit}
+.pi-note{color:#fcd34d;text-align:center;margin:0 0 10px}
+.pi-quick{text-align:center;max-width:360px}
+.pi-go{background:#ffcb05;color:#1a1300;border:0;border-radius:999px;padding:13px 24px;font:700 18px system-ui,sans-serif;cursor:pointer}
+.pi-edit{max-width:560px}.pi-table{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px 8px;align-items:center;max-height:46vh;overflow:auto;padding-right:4px}
+.pi-table b{color:#b9c3d6;font-size:12px}.pi-table button{background:#1b2436;border:1px solid #3a4763;border-radius:8px;color:#fff;padding:6px;font:inherit;cursor:pointer}
+.pi-table button.pi-wait{border-color:#ffcb05;color:#ffcb05}
+.pi-touchset{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px;color:#cdd5e3}.pi-row{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:14px}.pi-row .pi-link{margin:0}
+
+/* ---------- touch pads ---------- */
+.pi-pad{position:fixed;left:0;right:0;bottom:0;z-index:9000;touch-action:none;user-select:none;-webkit-user-select:none;font:700 calc(13px * var(--pi-size,1)) system-ui,sans-serif;--u:calc(1px * var(--pi-size,1))}
+.pi-portrait .pi-pad{height:calc(250px * var(--pi-size,1));background:var(--pi-shell);border-top:3px solid rgba(0,0,0,.25);display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:calc(36px * var(--pi-size,1)) 1fr auto;align-items:center}
+.pi-landscape .pi-pad{top:0;background:none;opacity:var(--pi-op,.85);pointer-events:none}
+.pi-landscape .pi-pad>*{pointer-events:auto}
+.pi-top{grid-column:1/-1;grid-row:1;display:flex;justify-content:space-between;align-self:start;padding:0 calc(10px * var(--pi-size,1))}
+.pi-left{grid-column:1;grid-row:2;display:grid;place-items:center}.pi-right{grid-column:3;grid-row:2;display:grid;place-items:center}
+.pi-mid{grid-column:1/-1;grid-row:3;display:flex;justify-content:center;gap:calc(22px * var(--pi-size,1));padding-bottom:calc(14px * var(--pi-size,1))}
+.pi-landscape .pi-left{position:absolute;left:calc(14px * var(--pi-size,1));bottom:calc(30px * var(--pi-size,1))}
+.pi-landscape .pi-right{position:absolute;right:calc(14px * var(--pi-size,1));bottom:calc(30px * var(--pi-size,1))}
+.pi-landscape .pi-mid{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(6px * var(--pi-size,1))}
+.pi-landscape .pi-top{position:absolute;left:0;right:56px;top:calc(8px * var(--pi-size,1))}
+.pi-b{display:grid;place-items:center;color:var(--pi-label,#fff);cursor:pointer;transition:transform .05s}
+.pi-b.on{transform:scale(.92);filter:brightness(1.3)}
+.pi-round{width:calc(62px * var(--pi-size,1));height:calc(62px * var(--pi-size,1));border-radius:50%;background:var(--pi-btn);box-shadow:0 calc(4px * var(--pi-size,1)) 0 rgba(0,0,0,.35)}
+.pi-pill{width:calc(64px * var(--pi-size,1));height:calc(20px * var(--pi-size,1));border-radius:999px;background:var(--pi-pill,#666);font-size:calc(9px * var(--pi-size,1));letter-spacing:.06em;color:var(--pi-pill-l,#eee);transform:rotate(-20deg)}
+.pi-pill.on{transform:rotate(-20deg) scale(.92)}
+.pi-sh{width:calc(96px * var(--pi-size,1));height:calc(30px * var(--pi-size,1));background:var(--pi-sh,#555);border-radius:calc(14px * var(--pi-size,1)) calc(14px * var(--pi-size,1)) 6px 6px}
+.pi-dpad{position:relative;width:calc(140px * var(--pi-size,1));height:calc(140px * var(--pi-size,1))}
+.pi-dpad i{position:absolute;background:var(--pi-dpad,#222);box-shadow:0 calc(3px * var(--pi-size,1)) 0 rgba(0,0,0,.35)}
+.pi-dpad .u,.pi-dpad .d{left:33.3%;width:33.4%;height:36%}.pi-dpad .u{top:0;border-radius:6px 6px 0 0}.pi-dpad .d{bottom:0;border-radius:0 0 6px 6px}
+.pi-dpad .l,.pi-dpad .r{top:33.3%;height:33.4%;width:36%}.pi-dpad .l{left:0;border-radius:6px 0 0 6px}.pi-dpad .r{right:0;border-radius:0 6px 6px 0}
+.pi-dpad .c{left:32%;top:32%;width:36%;height:36%;box-shadow:none}
+.pi-dpad[data-dir~="4"] .u,.pi-dpad[data-dir~="5"] .d,.pi-dpad[data-dir~="6"] .l,.pi-dpad[data-dir~="7"] .r{filter:brightness(1.6)}
+.pi-gear{position:absolute;left:50%;transform:translateX(-50%);top:4px;background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;z-index:2}
+.pi-landscape .pi-gear{top:auto;bottom:6px;right:50%;transform:translateX(calc(50% + 110px))}
+/* Game Boy: grey shell, magenta A/B, dark cross */
+.pi-gb{--pi-shell:linear-gradient(#cfccc4,#b9b5ab);--pi-btn:#9a1d5a;--pi-dpad:#2b2b2b;--pi-pill:#8a8a8a;--pi-pill-l:#2b2b8a;--pi-label:#f5e3ec}
+.pi-gb .pi-right,.pi-gba .pi-right{display:flex;gap:calc(14px * var(--pi-size,1));transform:rotate(-24deg)}.pi-gb .pi-b-b,.pi-gba .pi-b-b{margin-top:calc(30px * var(--pi-size,1))}
+/* GBA: indigo shell, grey buttons, shoulders */
+.pi-gba{--pi-shell:linear-gradient(#5b4fa8,#45398c);--pi-btn:#d6d3df;--pi-label:#3b3270;--pi-dpad:#1e1a3a;--pi-pill:#2c2558;--pi-pill-l:#d6d3df;--pi-sh:#8c84c4}
+/* DS: silver, X Y A B diamond */
+.pi-nds{--pi-shell:linear-gradient(#d9dde3,#b9bec7);--pi-btn:#3a3f48;--pi-dpad:#2b2e33;--pi-pill:#555;--pi-sh:#9aa0aa}
+.pi-diamond{position:relative;width:calc(160px * var(--pi-size,1));height:calc(160px * var(--pi-size,1))}.pi-diamond .pi-round{position:absolute;width:calc(54px * var(--pi-size,1));height:calc(54px * var(--pi-size,1))}
+.pi-x{left:35%;top:0}.pi-y{left:0;top:33%}.pi-a{right:0;top:33%}.pi-bb{left:35%;bottom:0}
+/* N64: dark grey, blue A, green B, yellow C buttons, analog stick */
+.pi-n64{--pi-shell:linear-gradient(#4a4d55,#33363c);--pi-dpad:#25272b;--pi-pill:#25272b;--pi-pill-l:#ddd;--pi-sh:#6b6e76}
+.pi-stick{width:calc(130px * var(--pi-size,1));height:calc(130px * var(--pi-size,1));border-radius:50%;background:radial-gradient(#2a2c31,#1b1c20);display:grid;place-items:center;box-shadow:inset 0 0 0 3px rgba(255,255,255,.08)}
+.pi-nub{width:46%;height:46%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#9a9da5,#5d6068);box-shadow:0 4px 0 rgba(0,0,0,.4)}
+.pi-n64r{position:relative;width:calc(190px * var(--pi-size,1));height:calc(170px * var(--pi-size,1))}
+.pi-n64a{position:absolute;left:28%;bottom:4%;background:#2f5fd0}.pi-n64b{position:absolute;left:0;bottom:30%;background:#27a24a;width:calc(54px * var(--pi-size,1));height:calc(54px * var(--pi-size,1))}
+.pi-cpad{position:absolute;right:0;top:0;width:calc(104px * var(--pi-size,1));height:calc(104px * var(--pi-size,1))}
+.pi-c{position:absolute;width:calc(36px * var(--pi-size,1));height:calc(36px * var(--pi-size,1));background:#e7b81a;color:#4a3b00;font-size:calc(11px * var(--pi-size,1))}
+.pi-cu{left:33%;top:0}.pi-cd{left:33%;bottom:0}.pi-cl{left:0;top:33%}.pi-cr{right:0;top:33%}
+.pi-start64{background:#c23b3b;color:#fff}
+
+/* Move buttons mode */
+.pi-moving .pi-top,.pi-moving .pi-left,.pi-moving .pi-mid,.pi-moving .pi-right{outline:2px dashed rgba(255,203,5,.9);outline-offset:4px;border-radius:12px;cursor:grab;touch-action:none}
+.pi-moving .pi-grab{outline-style:solid;cursor:grabbing}
+.pi-movebar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:100001;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:#111826ee;border:1px solid #ffcb05;color:#fff;font:600 13px system-ui}
+.pi-movebar button{padding:6px 12px;border-radius:8px;border:0;font:700 13px system-ui;cursor:pointer}.pi-movebar [data-mv=done]{background:#ffcb05;color:#1a1300}

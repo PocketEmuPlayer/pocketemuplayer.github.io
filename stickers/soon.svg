@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 130" width="180" height="130" role="img" aria-label="Coming soon">
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f8fe0"/>
+      <stop offset="1" stop-color="#1f4f9e"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff27a"/>
+      <stop offset=".55" stop-color="#ffcb05"/>
+      <stop offset="1" stop-color="#f2a900"/>
+    </linearGradient>
+    <radialGradient id="gloss" cx=".3" cy=".2" r=".65">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="drop" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/>
+    </filter>
+  </defs>
+  <g filter="url(#drop)" transform="rotate(-10 90 65)">
+    <!-- starburst with a white sticker edge -->
+    <polygon points="90,6 104,24 126,14 128,37 152,36 142,57 164,68 143,80 153,101 129,101 127,124 105,114 90,132 75,114 53,124 51,101 27,101 37,80 16,68 38,57 28,36 52,37 54,14 76,24" fill="#fff"/>
+    <polygon points="90,14 102,30 122,21 123,42 145,42 136,60 155,69 136,79 145,96 124,96 122,116 103,107 90,124 77,107 58,116 56,96 35,96 44,79 25,69 44,60 35,42 57,42 58,21 78,30" fill="url(#blue)"/>
+    <polygon points="90,14 102,30 122,21 123,42 145,42 136,60 155,69 136,79 145,96 124,96 122,116 103,107 90,124 77,107 58,116 56,96 35,96 44,79 25,69 44,60 35,42 57,42 58,21 78,30" fill="url(#gloss)"/>
+    <!-- lettering: gold with a dark-blue outline, classic style -->
+    <g font-family="'Arial Black','Segoe UI Black',Impact,sans-serif" font-weight="900" text-anchor="middle" fill="url(#gold)" stroke="#102a5c" stroke-width="5" paint-order="stroke" stroke-linejoin="round">
+      <text x="90" y="66" font-size="27" letter-spacing="1">COMING</text>
+      <text x="90" y="97" font-size="31" letter-spacing="2">SOON</text>
+    </g>
+  </g>
+</svg>

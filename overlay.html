@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PocketEmuPlayer overlay</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/pokeloom-32.png?v=3">
+<!-- Stream overlay (2026-11-26): live party, HP, shiny count and deaths from Play's Live view in another tab of this
+     browser (BroadcastChannel 'pep-live'). ?w=all|party|hunt|foe  ?bg=green|magenta|transparent|dark -->
+<style>
+:root{--bg:#00b140}
+html,body{margin:0;height:100%;background:var(--bg);font:700 15px/1.25 system-ui,sans-serif;color:#fff;overflow:hidden}
+.o{display:grid;gap:8px;padding:10px}
+.card{background:rgba(10,14,22,.82);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 10px}
+.t{font:900 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#ffcb05;margin-bottom:6px}
+.mon{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;margin:4px 0}
+.mon img{width:44px;height:44px;image-rendering:pixelated;object-fit:contain}
+.bar{height:7px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:3px}.bar i{display:block;height:100%}
+.row{display:flex;gap:10px;justify-content:space-between}.big{font:900 26px system-ui}
+.dead{opacity:.45;filter:grayscale(1)}.star{color:#ffcb05}
+.wait{padding:14px;text-align:center;opacity:.85}
+</style></head><body><div class="o" id="o"><div class="card wait">Waiting for Play… Start a game and turn on Live view.</div></div>
+<script>
+(() => {
+ const q = new URLSearchParams(location.search), w = q.get('w') || 'all', bg = q.get('bg') || 'green';
+ document.documentElement.style.setProperty('--bg', { green: '#00b140', magenta: '#ff00ff', transparent: 'transparent', dark: '#0b0e14' }[bg] || bg);
+ const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+ const bar = m => { const p = m.maxHp ? Math.max(0, Math.min(100, m.hp / m.maxHp * 100)) : 0; return `<div class="bar"><i style="width:${p}%;background:${p > 50 ? '#4ade80' : p > 20 ? '#facc15' : '#f87171'}"></i></div>`; };
+ const mon = m => `<div class="mon${m.hp === 0 ? ' dead' : ''}">${m.img ? `<img src="${m.img}" alt="">` : '<span></span>'}<div><div>${m.shiny ? '<span class="star">★</span> ' : ''}${E(m.name)} <small>Lv.${m.level}</small></div>${bar(m)}</div></div>`;
+ let last = 0;
+ const ch = new BroadcastChannel('pep-live');
+ ch.onmessage = e => {
+  const d = e.data; last = Date.now(); const out = [];
+  if (w === 'all' || w === 'party') out.push(`<div class="card"><div class="t">${E(d.game || 'Party')}</div>${d.party.map(mon).join('')}</div>`);
+  if ((w === 'all' || w === 'foe') && d.foe) out.push(`<div class="card"><div class="t">Opponent</div>${mon(d.foe)}</div>`);
+  if (w === 'all' || w === 'hunt') out.push(`<div class="card row"><div><div class="t">Encounters</div><div class="big">${d.hunt.n}</div><small>${(d.hunt.odds * 100).toFixed(1)}% odds by now</small></div><div><div class="t">Shinies</div><div class="big star">★ ${d.hunt.shinies}</div></div><div><div class="t">Deaths</div><div class="big">${d.deaths}</div></div></div>`);
+  document.getElementById('o').innerHTML = out.join('');
+ };
+ setInterval(() => { if (last && Date.now() - last > 15000) document.getElementById('o').innerHTML = '<div class="card wait">Play paused or closed. Live view resumes the overlay.</div>'; }, 5000);
+})();
+</script></body></html>
