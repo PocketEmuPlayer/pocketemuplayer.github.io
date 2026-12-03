@@ -1,7 +1,7 @@
 /* Offline copy of the site. Pages: network first (so updates arrive), the saved copy when offline.
  * Scripts, styles, pictures and the card reader's files: served from the saved copy at once and
  * refreshed in the background. Save files never pass through here: they are read inside the page. */
-const CACHE = 'pssl-site-v3';
+const CACHE = 'pssl-site-v4';   // v4: drops the old copies kept by v3
 const CDN = ['cdn.jsdelivr.net', 'raw.githubusercontent.com', 'unpkg.com', 'tessdata.projectnaptha.com', 'play.pokemonshowdown.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html']).catch(() => {}))); });
@@ -21,7 +21,13 @@ self.addEventListener('fetch', e => {
  }
  e.respondWith(caches.open(CACHE).then(async c => {
   const hit = await c.match(req);
-  const net = fetch(req).then(res => { if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone()); return res; }).catch(() => hit);
+  const net = fetch(req).then(res => {
+   if (res && (res.ok || res.type === 'opaque')) {
+    c.put(req, res.clone());
+    // a new version of a file (?v=…) replaces the older ones, so old versions don't pile up in the cache
+    if (same && url.searchParams.has('v')) c.keys().then(ks => ks.forEach(k => { const u = new URL(k.url); if (u.pathname === url.pathname && u.search !== url.search) c.delete(k); }));
+   }
+   return res; }).catch(() => hit);
   return hit || net;
  }));
 });

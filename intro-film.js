@@ -44,7 +44,7 @@
   box = doc.createElement('div'); box.className = 'pxi'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'PocketEmuPlayer intro film');
   box.innerHTML = `<video playsinline preload="auto" src="${SRC}"></video><div class="pxi-sound">Click anywhere for sound</div>
    <div class="pxi-ask" role="group" aria-label="Skip the intro?"><span>Skip the intro?</span><button type="button" class="go">Skip</button><button type="button" class="keep">Keep watching</button></div>`;
-  doc.body.appendChild(box); requestAnimationFrame(() => box && box.classList.add('on'));
+  doc.body.appendChild(box); if (fromButton) requestAnimationFrame(() => box && box.classList.add('on')); else box.classList.add('on');   // first visit: covers the page at once
   const v = box.querySelector('video'), a = box.querySelector('.pxi-ask'), snd = box.querySelector('.pxi-sound');
   v.addEventListener('ended', close); v.addEventListener('error', close);
   a.querySelector('.go').addEventListener('click', e => { e.stopPropagation(); close(); });
@@ -71,6 +71,6 @@
  if (main) new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; decorate(); }); }).observe(main, { childList: true });
  decorate();
 
- if (!seen()) { if (doc.readyState === 'complete') open(false); else addEventListener('load', () => open(false), { once: true }); }
+ if (!seen()) open(false);   // straight away on the first visit, not after every picture has loaded
  globalThis.IntroFilm = Object.freeze({ play: () => open(true), close });
 })();

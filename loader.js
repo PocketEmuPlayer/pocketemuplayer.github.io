@@ -48,7 +48,7 @@
   let skipped = false, n = 0, finished = false;
   ensure(); const skip = document.getElementById('pxLdSkip'); skip.onclick = () => { skipped = true; hide(); };
   // only if it takes a moment (a fast connection is done before anything would show)
-  const t = setTimeout(() => { if (finished) return; show('Getting PocketEmuPlayer ready', 'First visit only: fetching the game player and pictures so everything is quick after this.', n / FILES.length); skip.hidden = false; }, 400);
+  const t = setTimeout(() => { if (finished || document.querySelector('.pxi')) return; /* the intro film is playing: fetch quietly behind it */ show('Getting PocketEmuPlayer ready', 'First visit only: fetching the game player and pictures so everything is quick after this.', n / FILES.length); skip.hidden = false; }, 400);
   const one = async f => { try { const r = await fetch(f, { cache: 'force-cache' }); if (r.ok) await r.arrayBuffer(); } catch {} n++; if (!skipped && !el.hidden) set('Getting PocketEmuPlayer ready', 'First visit only: fetching the game player and pictures so everything is quick after this.', n / FILES.length); };
   const pool = FILES.slice(); await Promise.all([0, 1, 2, 3].map(async () => { while (pool.length) await one(pool.shift()); }));
   finished = true; clearTimeout(t); skip.hidden = true; hide();
