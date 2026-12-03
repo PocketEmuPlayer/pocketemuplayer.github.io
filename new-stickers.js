@@ -12,6 +12,7 @@
   // came off once it was live.
   { id: 'nav-2611-passports', sel: '#nav [data-tab="passports"]' },
   { id: 'intro-film-2612', sel: '.px-intro-replay' },
+  { id: 'love-heart-2612', sel: '.pxs-love' },
   // Passports, PKHeX in the browser, real-origin creation, Unbound rules check
   { id: 'pkhex-check-2611', sel: 'button[onclick="PassportsPage.pkhex()"]' },
   { id: 'unbound-rules-2611', sel: 'button[onclick="PassportsPage.rules()"]' },
