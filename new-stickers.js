@@ -11,6 +11,7 @@
   // Hex / Build details / Leaderboards / Structure, Undo, kept edits, Unbound Add Item, the leaderboard save picker)
   // came off once it was live.
   { id: 'nav-2611-passports', sel: '#nav [data-tab="passports"]' },
+  { id: 'intro-film-2612', sel: '.px-intro-replay' },
   // Passports, PKHeX in the browser, real-origin creation, Unbound rules check
   { id: 'pkhex-check-2611', sel: 'button[onclick="PassportsPage.pkhex()"]' },
   { id: 'unbound-rules-2611', sel: 'button[onclick="PassportsPage.rules()"]' },
