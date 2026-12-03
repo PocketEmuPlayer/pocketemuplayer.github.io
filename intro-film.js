@@ -31,28 +31,30 @@
   b.classList.remove('on'); doc.removeEventListener('keydown', onKey, true);
   setTimeout(() => { const v = b.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } b.remove(); }, 480);
  }
- function onKey(e) { if (!box) return; if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); ask(); } }
+ function onKey(e) { if (!box) return; const v = box.querySelector('video'); if (v.muted) { v.muted = false; box.querySelector('.pxi-sound').classList.remove('on'); } if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); ask(); } }
  let askTimer = 0;
  function ask() {
   if (!box) return; const a = box.querySelector('.pxi-ask'), v = box.querySelector('video');
-  a.querySelector('.keep').textContent = v.muted ? 'Keep watching, with sound' : 'Keep watching';
+  if (v.muted) { v.muted = false; box.querySelector('.pxi-sound').classList.remove('on'); v.play().catch(() => {}); }   // the first click turns the sound on
   a.classList.add('on'); a.querySelector('.go').focus({ preventScroll: true });
   clearTimeout(askTimer); askTimer = setTimeout(() => a.classList.remove('on'), 5000);   // no answer: the film just carries on
  }
  function open(fromButton) {
   if (box) return; markSeen();
   box = doc.createElement('div'); box.className = 'pxi'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'PocketEmuPlayer intro film');
-  box.innerHTML = `<video playsinline preload="auto" src="${SRC}"></video><div class="pxi-sound">Sound is off. Click for options.</div>
+  box.innerHTML = `<video playsinline preload="auto" src="${SRC}"></video><div class="pxi-sound">Click anywhere for sound</div>
    <div class="pxi-ask" role="group" aria-label="Skip the intro?"><span>Skip the intro?</span><button type="button" class="go">Skip</button><button type="button" class="keep">Keep watching</button></div>`;
   doc.body.appendChild(box); requestAnimationFrame(() => box && box.classList.add('on'));
   const v = box.querySelector('video'), a = box.querySelector('.pxi-ask'), snd = box.querySelector('.pxi-sound');
   v.addEventListener('ended', close); v.addEventListener('error', close);
   a.querySelector('.go').addEventListener('click', e => { e.stopPropagation(); close(); });
-  a.querySelector('.keep').addEventListener('click', e => { e.stopPropagation(); v.muted = false; snd.classList.remove('on'); a.classList.remove('on'); v.play().catch(() => {}); });
+  a.querySelector('.keep').addEventListener('click', e => { e.stopPropagation(); a.classList.remove('on'); });
   a.addEventListener('click', e => e.stopPropagation());
   box.addEventListener('click', ask);
   doc.addEventListener('keydown', onKey, true);
-  // Browsers only allow sound after a click: from the button it plays with sound, on first visit it may start muted.
+  // Sound is on by default. A browser may refuse sound before the visitor has clicked anything on the site; then the film
+  // starts muted and the first click or key press anywhere turns the sound on (no extra question).
+  v.muted = false; v.volume = 1;
   v.play().catch(() => { v.muted = true; snd.classList.add('on'); return v.play(); }).catch(close);
  }
 
