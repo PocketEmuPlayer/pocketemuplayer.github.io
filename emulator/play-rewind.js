@@ -6,10 +6,15 @@
 (() => {
  'use strict';
  const gm = () => (window.EJS_emulator && window.EJS_emulator.gameManager) || null;
- const ring = []; let bytes = 0; const MAX_N = 30, MAX_B = 96 * 1024 * 1024;
+ // Phones and tablets (or any device reporting 4 GB of memory or less) keep a shorter rewind: 15 s and at most 24 MB, so
+ // the browser doesn't close the tab for using too much memory (iPhone Safari above all). The Battery saver menu can turn
+ // rewind off entirely ('pssl-perf' { rewind: false }): no snapshots are taken at all, which saves the most.
+ const small = matchMedia('(pointer: coarse)').matches || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+ const ring = []; let bytes = 0; const MAX_N = small ? 15 : 30, MAX_B = (small ? 24 : 96) * 1024 * 1024;
+ let on = true; try { on = (JSON.parse(localStorage.getItem('pssl-perf') || '{}').rewind) !== false; } catch {}
  function snap() {
   const e = window.EJS_emulator, g = gm();
-  if (!g || !e || e.paused || document.hidden || !e.started) return;
+  if (!on || !g || !e || e.paused || document.hidden || !e.started) return;
   try { if (g.supportsStates && !g.supportsStates()) return; const s = g.getState(); if (!s || !s.length) return;
    ring.push({ at: Date.now(), s }); bytes += s.length;
    while (ring.length > MAX_N || (bytes > MAX_B && ring.length > 1)) bytes -= ring.shift().s.length; } catch {}
@@ -27,5 +32,6 @@
   return Math.round(ring.length);
  }
  function clear() { ring.length = 0; bytes = 0; }
- window.PlayRewind = Object.freeze({ back, clear, held: () => ring.length, seconds: () => ring.length ? Math.round((Date.now() - ring[0].at) / 1000) : 0 });
+ function enable(v) { on = !!v; if (!on) clear(); }
+ window.PlayRewind = Object.freeze({ back, clear, enable, enabled: () => on, held: () => ring.length, seconds: () => ring.length ? Math.round((Date.now() - ring[0].at) / 1000) : 0 });
 })();

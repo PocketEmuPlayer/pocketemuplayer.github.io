@@ -121,6 +121,7 @@
  // takes the slot.
  const activePad = g => g && (g.buttons.some(b => b.pressed || b.value > 0.5) || g.axes.some(v => Math.abs(v) > 0.5));
  setInterval(() => {
+  if (!navigator.getGamepads || !pads0().length) return;
   const e = em(); if (!e || !e.gamepadSelection || !e.started) return;
   const list = pads0(); if (!list.length) return;
   const key = g => g.id + '_' + g.index, sel = e.gamepadSelection;
@@ -141,7 +142,13 @@
  // a direction the D-pad is also holding isn't let go. Skipped if the player has put a stick direction on a button.
  const DIRS = [[4, 1, -1, 12], [5, 1, 1, 13], [6, 0, -1, 14], [7, 0, 1, 15]]; // id, axis, sign, D-pad button
  const stickOn = new Set();
+ // Checked 100 times a second, so on a phone with no controller it's skipped: browsers announce a controller (gamepadconnected)
+ // the first time it's pressed, so nothing is missed.
+ let padCount = 0;
+ addEventListener('gamepadconnected', () => { padCount++; });
+ addEventListener('gamepaddisconnected', () => { padCount = Math.max(0, padCount - 1); });
  setInterval(() => {
+  if (!padCount && !stickOn.size) return;
   const e = em(), g = gm();
   if (!live || !e || !g || !e.started || scheme === 'n64' || e.paused) { if (stickOn.size && g) { for (const id of stickOn) try { g.simulateInput(0, id, 0); } catch {} stickOn.clear(); } return; }
   if (Object.values(pads()).some(v => /STICK_[XY]/.test(String(v)))) return;

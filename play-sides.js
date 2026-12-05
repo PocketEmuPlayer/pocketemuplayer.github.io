@@ -114,7 +114,13 @@
  }
  async function load() { try { S.hist = P.slot && globalThis.PlayBackups ? await Promise.all((await PlayBackups.listFor(P.slot.id)).map(async x => ({ key: x.key, at: x.at, label: await labelOf(x) }))) : null; } catch { S.hist = null; } S.list = await PS.slots().catch(() => []); S.ver = PS._T ? PS._T.ver : 0; S.slot = P.slot ? P.slot.id : ''; await loadSplits(); paint(); }
  // keep the columns current: a new in-game save (slot updated) or another slot started
- setInterval(() => { if (!P.game || !document.getElementById('psSaves')) return; load(); }, 3000);
+ // (Battery saver's "Quiet page while playing": every 15 s instead while the game runs unpaused)
+ let sideN = 0;
+ setInterval(() => {
+  if (!P.game || !document.getElementById('psSaves')) return;
+  let quiet = false; try { quiet = P.running && !P.paused && globalThis.PlayExtras && PlayExtras._perf().quiet; } catch {}
+  if (quiet && ++sideN % 5) return; sideN = 0; load();
+ }, 3000);
 
  const base = Views.emulation;
  Views.emulation = function (...a) {

@@ -35,10 +35,13 @@
   ctx.restore();
   if (lines.complete && lines.naturalWidth) ctx.drawImage(lines, 0, 0, W, W);
  }
+ // A game running (not paused) with Battery saver's "Quiet page while playing" on (the default): play-extras.js
+ const quietPlay = () => { try { const P = globalThis.PlayPage && PlayPage._state; return !!(P && P.running && !P.paused) && globalThis.PlayExtras && PlayExtras._perf().quiet; } catch { return false; } };
  let last = 0;
  function loop(t) {
   requestAnimationFrame(loop);
   if (document.hidden || t - last < 50 || (globalThis.A11y && A11y.calm())) return; last = t; // ~20 frames a second is plenty for falling code
+  if (quietPlay()) return; // Battery saver: still while a game runs
   for (const L of logos) { if (!L.c.isConnected) { logos.delete(L); continue; } frame(L); }
  }
  function scan() { for (const img of document.querySelectorAll('img[src*="pokeloom-"]:not([data-anim]), img.px-brand-logo:not([data-anim]), img.hl-logo:not([data-anim])')) { if (img.complete) make(img); else img.addEventListener('load', () => make(img), { once: true }); } }

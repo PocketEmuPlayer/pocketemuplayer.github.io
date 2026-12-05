@@ -23,11 +23,15 @@
      care of it, but this page starts the game straight away, so: every sound engine the emulator makes is noted, a
      "Click or tap to start" sign shows while sound is still off, and the first click, tap or key press turns it on. */
   const audios = [];
+  // Battery saver → Steadier sound ('pssl-perf' { sound: true }): the browser's "playback" sound setting, a bigger sound
+  // buffer. On phones the default small buffer can run dry when the device is busy, which crackles; "playback" also uses
+  // less power. The cost is sound arriving a little later (about a tenth of a second). Browsers that ignore it are unchanged.
+  let steady = false; try { steady = !!JSON.parse(localStorage.getItem('pssl-perf') || '{}').sound; } catch {}
   for (const k of ['AudioContext', 'webkitAudioContext']) {
     const A = window[k]; if (!A) continue;
     // A menu preview borrows the site page's sound engine: the page has had the player's click, which the browser needs
     // before it plays sound, and a frame of its own never gets one (the preview takes no clicks). Closed with the preview.
-    const W = function (...args) { let c; try { c = window.__parentSound && parent !== window && parent[k] ? new parent[k](...args) : null; } catch { c = null; } if (!c) c = new A(...args); audios.push(c); return c; };
+    const W = function (...args) { let c; if (steady && !(args[0] && args[0].latencyHint)) args[0] = { ...(args[0] || {}), latencyHint: 'playback' }; try { c = window.__parentSound && parent !== window && parent[k] ? new parent[k](...args) : null; } catch { c = null; } if (!c) c = new A(...args); audios.push(c); return c; };
     W.prototype = A.prototype; Object.setPrototypeOf(W, A); window[k] = W;
   }
   const locked = () => audios.some(c => c.state === 'suspended');
@@ -55,7 +59,9 @@
   let slow = 1, pacing = false, t0 = 0, done = 0, last = 0, hz = 60, hzN = 0, nth = 0; const pend = new Map();
   const gameFps = () => /desmume|melonds/.test(window.EJS_core || '') ? 59.8261 : /mupen|n64/.test(window.EJS_core || '') ? 60 : 59.7275;
   window.__tick = nRAF; // the refresh signal (tests swap it to act like a 144 Hz screen)
-  const runAll = now => { window.__frames = (window.__frames || 0) + 1; const cbs = [...pend.values()]; pend.clear(); for (const cb of cbs) { try { cb(now); } catch (e) { nST(() => { throw e; }); } } };
+  // Game frames actually run per second (normal speed only), so the page can tell when this device can't keep up.
+  let fN = 0, fT = 0, gfps = 0;
+  const runAll = now => { window.__frames = (window.__frames || 0) + 1; fN++; if (!fT) fT = now; else if (now - fT >= 2000) { gfps = fN * 1000 / (now - fT); fN = 0; fT = now; } const cbs = [...pend.values()]; pend.clear(); for (const cb of cbs) { try { cb(now); } catch (e) { nST(() => { throw e; }); } } };
   const B = { want: 'auto', a: null, b: null, ov: null, ctx: null, tk: 0, n: 0 };
   try { B.want = localStorage.getItem('pssl-play-blend') === 'off' ? 'off' : 'auto'; } catch { B.want = 'auto'; } // on unless the player turns it off
   const mult = () => Math.round(hz / 60), locked60 = () => slow === 1 && hzN > 30 && mult() >= 1 && Math.abs(hz - 60 * mult()) < 1.5 * mult();
@@ -103,7 +109,7 @@
    return id;
   };
   window.cancelAnimationFrame = id => { if (!queued.delete(id) && !pend.delete(id)) nCAF(id); };
-  window.__pace = () => ({ hz: Math.round(hz * 10) / 10, vsync: locked60(), every: locked60() ? mult() : 0, blend: !!B.ov, slow, turbo });
+  window.__pace = () => ({ hz: Math.round(hz * 10) / 10, vsync: locked60(), every: locked60() ? mult() : 0, blend: !!B.ov, slow, turbo, fps: turbo || slow !== 1 ? 0 : Math.round(gfps * 10) / 10, want: gameFps() });
   // In fast forward the emulator schedules its loop with setTimeout instead (a 10 ms delay, about 70 a second, a new
   // function each time). Short delays asked for many times a second are the loop: while turbo is on, they run at once.
   const nST = window.setTimeout.bind(window), nCT = window.clearTimeout.bind(window), seen = new Map(), fastIds = new Map();
@@ -126,7 +132,8 @@
   for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, unlock, { capture: true, passive: true });
   // Phones (iPhone Safari above all) can leave the sound off after a tab switch or screen lock: try to wake it on return,
   // and if the browser still holds it, show the same tap-to-continue sign.
-  addEventListener('visibilitychange', () => { if (document.hidden) return; unlock(); nST(() => { if (locked()) watchLock(); }, 400); });
+  // While the page is hidden the game doesn't run, so its sound engines are put to sleep too (saves battery on phones).
+  addEventListener('visibilitychange', () => { if (document.hidden) { if (!window.__parentSound) for (const c of audios) if (c.state === 'running') c.suspend().catch(() => {}); fT = 0; fN = 0; return; } unlock(); nST(() => { if (locked()) watchLock(); }, 400); });
   function watchLock() {
     let n = 0; const t = setInterval(() => {
       if (++n > 120) return clearInterval(t);
@@ -194,6 +201,9 @@
     window.EJS_startOnLoaded = true;
     window.EJS_color = '#ffcb05';
     window.EJS_backgroundColor = '#000000';
+    // Compatibility mode (Battery saver menu, 'pssl-perf' { legacy: true }): the cores built for older graphics (WebGL 1).
+    // For phones, tablets and school laptops where the game screen stays black, flickers or the game won't start.
+    try { if (JSON.parse(localStorage.getItem('pssl-perf') || '{}').legacy) window.EJS_forceLegacyCores = true; } catch {}
     // A menu preview (play-console.js) runs the game's opening for its music: its own storage, no saving, no input chooser.
     if (!m.preview) window.EJS_fixedSaveInterval = 15000; // the game's save is copied out of the emulator every 15 s as well
     else { window.EJS_volume = m.mute ? 0 : 0.6; window.EJS_noAutoFocus = true; window.__parentSound = true; window.__blend('off'); const st = document.createElement('style'); st.textContent = '.ejs_menu_bar,.ejs_context_menu,.ejs_virtualGamepad_parent{display:none!important}'; document.head.appendChild(st); }
@@ -265,6 +275,7 @@
       if (m.playCmd === 'unlock') { unlock(); return reply(id, { ok: true, locked: locked() }); }
       if (m.playCmd === 'volume') { try { window.EJS_emulator.setVolume(Number(m.v)); } catch {} return reply(id, { ok: true }); }
       if (m.playCmd === 'unlocked') return reply(id, { ok: true, locked: locked(), engines: audios.length });
+      if (m.playCmd === 'perf') { if ('rewind' in m && window.PlayRewind) window.PlayRewind.enable(m.rewind); return reply(id, { ok: true }); }
       if (m.playCmd === 'blend') { window.__blend(m.v === 'on' ? 'auto' : 'off'); return reply(id, { ok: true }); }
       if (m.playCmd === 'pause') { if (B.ov && B.b) { B.ctx.globalAlpha = 1; B.ctx.drawImage(B.b, 0, 0); } if (window.EJS_emulator) window.EJS_emulator.pause(); return reply(id, { ok: true }); }
       if (m.playCmd === 'resume') { if (window.EJS_emulator) window.EJS_emulator.play(); return reply(id, { ok: true }); }

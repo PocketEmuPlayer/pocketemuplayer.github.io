@@ -379,14 +379,28 @@
  addEventListener('resize', () => { place(); capPlace(); });
  /* The browser decides how often the screen is redrawn. Some settings (Chrome's Energy saver, battery saving) hold pages
     to 30 a second: the game still runs at full speed, but only every other picture is shown, so it looks choppy. Say so. */
- let low = 0;
+ /* Two different problems, told apart by the game's own frame count (play.js __pace().fps):
+    - the device can't run the game at full speed (fewer than ~52 game frames a second): the game itself is slow. EmulatorJS
+      traced slow phones to WebGL2 (EmulatorJS issue #823), so the fix offered is Compatibility mode (older graphics).
+    - the game runs at full speed but the screen is redrawn ~30 times a second: an energy-saving setting. On iPhone and iPad
+      that's Low Power Mode, which holds every page to 30 a second and can't be detected or worked around by a page. */
+ let low = 0, slowN = 0, said = '';
+ const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
  setInterval(() => {
-  const el = document.getElementById('cxHz'); if (!el || !P.running || P.paused || document.hidden) { low = 0; return; }
-  let hz = 0; try { hz = P.frame.contentWindow.__pace().hz; } catch {}
-  low = hz && hz < 45 ? low + 1 : 0;
-  const show = low >= 3; if (el.hidden === !show) return;
-  el.hidden = !show;
-  if (show) el.textContent = `Your browser is only redrawing the page about ${Math.round(hz)} times a second, so the game looks choppy (it still runs at full speed). This is usually an energy-saving setting: in Chrome, turn off Energy saver (Settings → Performance), or plug in your laptop.`;
+  const el = document.getElementById('cxHz'); if (!el || !P.running || P.paused || document.hidden) { low = 0; slowN = 0; return; }
+  let p = null; try { p = P.frame.contentWindow.__pace(); } catch {}
+  const hz = p ? p.hz : 0, fps = p ? p.fps : 0;
+  slowN = fps && fps < 52 ? slowN + 1 : 0;
+  low = hz && hz < 45 && !(fps && fps < 52) ? low + 1 : 0;
+  let perf = {}; try { perf = globalThis.PlayExtras ? PlayExtras._perf() : {}; } catch {}
+  const what = slowN >= 3 ? (perf.legacy ? 'slow-legacy' : 'slow') : low >= 3 ? 'hz' : '';
+  if (what === said) return; said = what;
+  el.hidden = !what; if (!what) return;
+  if (what === 'slow') el.innerHTML = `This device is running the game slower than normal (about ${Math.round(fps)} of ${Math.round(p.want)} frames a second). <button type="button" class="btn" onclick="PlayExtras.perf('legacy',true);this.disabled=true;this.textContent='Compatibility mode is on'">Turn on Compatibility mode</button> (older graphics, often faster on phones; used from the next game start). Battery saver in the ⋯ menu has more switches.`;
+  else if (what === 'slow-legacy') el.textContent = `This device is running the game slower than normal (about ${Math.round(fps)} of ${Math.round(p.want)} frames a second). Try Battery saver → “Use every saver” in the ⋯ menu, close other apps and tabs, or plug the device in.`;
+  else el.textContent = ios
+   ? `Your ${/iPhone|iPod/.test(navigator.userAgent) ? 'iPhone' : 'iPad'} is only redrawing the page about ${Math.round(hz)} times a second, so the game looks choppy (it still runs at full speed). This is usually Low Power Mode: turn it off in Settings → Battery, or charge the device.`
+   : `Your browser is only redrawing the page about ${Math.round(hz)} times a second, so the game looks choppy (it still runs at full speed). This is usually an energy-saving setting: in Chrome, turn off Energy saver (Settings → Performance), turn off battery saver on a phone, or plug in your laptop.`;
  }, 2000);
  document.addEventListener('visibilitychange', () => { if (document.hidden) { stopPreview(); capStop(); } else if (showing()) { const x = visible()[C.sel]; if (x) preview(x); capNext(); } });
 
