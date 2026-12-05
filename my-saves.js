@@ -77,6 +77,7 @@
  // why: 'Opened', 'Edited download', 'Edits not downloaded (page closed)', 'Restored version' …
  const busy = new Map(); // serialize per stem so two quick downloads don't make two cards
  async function keep(bytes, name, why, opts = {}) {
+  if (why === 'Opened') openedByHand = true;
   if (!bytes || bytes.length < 0x2000 || NOT_SAVE.test(name || '')) return null;
   const k = stem(name).toLowerCase();
   const prev = busy.get(k) || Promise.resolve();
@@ -140,6 +141,7 @@
  function unsavedNow() {
   try { if (globalThis.Gen3Editor && Gen3Editor.active) { const b = Gen3Editor.unsaved && Gen3Editor.unsaved(); return b ? [b, Gen3Editor.name] : null; } } catch {}
   try { if (globalThis.ClassicEditor && ClassicEditor.active) { const b = ClassicEditor.unsaved && ClassicEditor.unsaved(); return b ? [b, ClassicEditor.name] : null; } } catch {}
+  try { if (globalThis.Gen67Items && Gen67Items.active) { const b = Gen67Items.unsaved(); return b ? [b, Gen67Items.name] : null; } } catch {}
   try { if (typeof state !== 'undefined' && state && state.raw && state.filename && (state.changes || []).length && state.dirty !== false) return [state.raw, state.filename]; } catch {}
   return null;
  }
@@ -166,11 +168,12 @@
  async function open(id) { const s = await D.get(id); if (!s) return toast('That save isn’t on this device any more.', true); localStorage.setItem('pssl-mysaves-last', id); await openBytes(await bytesOf(s.save), s.file || s.name + '.sav'); }
  /* Coming back to the site: the save you had open opens again by itself, on the page you were on (owner 2026-11-26).
     Your edits since the last download were kept here when the page closed (keepUnsaved), so that's what comes back. */
+ let openedByHand = false; // a save the person opens themselves wins over reopening the last one
  const bootRoute = (location.hash || '').replace(/^#\/?/, ''); // the page the site was opened on
  async function reopenLast() {
   try {
-   const busy = (() => { try { if (typeof state !== 'undefined' && state) return true; } catch {} return !!((globalThis.Gen3Editor && Gen3Editor.active) || (globalThis.ClassicEditor && ClassicEditor.active)); })();
-   if (busy) return;
+   const busy = (() => { try { if (typeof state !== 'undefined' && state) return true; } catch {} return !!((globalThis.Gen3Editor && Gen3Editor.active) || (globalThis.ClassicEditor && ClassicEditor.active) || (globalThis.Gen67Items && Gen67Items.active)); })();
+   if (busy || openedByHand) return;
    const id = localStorage.getItem('pssl-mysaves-last'); if (!id) return;
    const s = await D.get(id); if (!s || s.deleted || !s.save) return;
    const route = bootRoute || 'overview';
@@ -208,7 +211,7 @@
  const timeText = m => m && m.hours != null ? `${m.hours}:${String(m.minutes || 0).padStart(2, '0')}` : '';
  function sprite(m) { try { if (typeof spriteUrl === 'function' && m.name) return `<img src="${spriteUrl({ species: m.name })}" alt="${E(m.name)}" title="${E(m.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ms-mon-x',textContent:'${E(m.name.slice(0, 2))}'}))">`; } catch {} return `<span class="ms-mon-x">${E((m.name || '?').slice(0, 2))}</span>`; }
  const CHIPS = [['', 'All'], ['1', 'Gen I'], ['2', 'Gen II'], ['3', 'Gen III'], ['4', 'Gen IV'], ['5', 'Gen V'], ['hack', 'Hacks']];
- const openName = () => { try { if (globalThis.Gen3Editor && Gen3Editor.active) return Gen3Editor.name; if (globalThis.ClassicEditor && ClassicEditor.active) return ClassicEditor.name; return state && state.filename || ''; } catch { return ''; } };
+ const openName = () => { try { if (globalThis.Gen3Editor && Gen3Editor.active) return Gen3Editor.name; if (globalThis.ClassicEditor && ClassicEditor.active) return ClassicEditor.name; if (globalThis.Gen67Items && Gen67Items.active) return Gen67Items.name; return state && state.filename || ''; } catch { return ''; } };
  function filtered(list) {
   const q = V.q.trim().toLowerCase();
   let out = list.filter(s => !s.deleted);

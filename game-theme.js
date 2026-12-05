@@ -21,13 +21,13 @@
   const main=document.getElementById('main');if(!main)return;
   main.querySelector('.game-world-banner')?.remove();
   const theme=current&&themeFor(current.profile),world=current&&worldFor(current.profile);if(!theme||!world)return;
-  if(!((typeof state!=='undefined'&&!!state)||!!(globalThis.Gen3Editor&&Gen3Editor.active)||!!(globalThis.ClassicEditor&&ClassicEditor.active)))return; // no save open: no game banner
+  if(!((typeof state!=='undefined'&&!!state)||!!(globalThis.Gen3Editor&&Gen3Editor.active)||!!(globalThis.ClassicEditor&&ClassicEditor.active)||!!(globalThis.Gen67Items&&Gen67Items.active)))return; // no save open: no game banner
   const banner=document.createElement('section');banner.className='game-world-banner';banner.setAttribute('aria-label','Active game visual context');
   banner.innerHTML='<div class="game-world-copy"><span class="game-world-kicker"></span><strong></strong><span class="game-world-subtitle"></span></div><div class="game-world-art" aria-hidden="true"><svg viewBox="0 0 460 160" preserveAspectRatio="xMidYMax slice"><circle class="game-world-sun" cx="337" cy="48" r="28"/><path class="game-world-land"/></svg><span class="game-world-number"></span></div>';
   banner.querySelector('.game-world-kicker').textContent=world[0]+'  /  POKELOOM';banner.querySelector('strong').textContent=theme[0];banner.querySelector('.game-world-subtitle').textContent=(current.name||world[1])+(current.uncertain?' · suggested game':'');banner.querySelector('path').setAttribute('d',scene[world[3]]);banner.querySelector('.game-world-number').textContent=world[1];
   main.prepend(banner);
   const heading=main.querySelector('.px-welcome h1'),intro=main.querySelector('.px-welcome>div:first-child p:not(.px-small)');
-  const editorLoaded=(typeof state!=='undefined'&&!!state)||!!(globalThis.Gen3Editor&&Gen3Editor.active)||!!(globalThis.ClassicEditor&&ClassicEditor.active);
+  const editorLoaded=(typeof state!=='undefined'&&!!state)||!!(globalThis.Gen3Editor&&Gen3Editor.active)||!!(globalThis.ClassicEditor&&ClassicEditor.active)||!!(globalThis.Gen67Items&&Gen67Items.active);
   if(editorLoaded){const saveBadge=document.getElementById('saveBadge');if(saveBadge)saveBadge.removeAttribute('title');if(current.id)banner.querySelector('.game-world-subtitle').textContent+=' · Save open in the editor'}
   if(current.id&&!editorLoaded){const saveBadge=document.getElementById('saveBadge');if(saveBadge){saveBadge.textContent='LIBRARY SAVE';saveBadge.title='A save is collected in the library; the separate Unbound editor is not loaded.'}}
   if(heading){

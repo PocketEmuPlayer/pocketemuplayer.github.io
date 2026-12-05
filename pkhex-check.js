@@ -17,7 +17,7 @@
   if (ready) return ready.promise;
   let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; });
   ready = { promise, resolve };
-  frame = Object.assign(document.createElement('iframe'), { src: 'pkhex/index.html?v=11', title: 'PKHeX legality check', hidden: true });
+  frame = Object.assign(document.createElement('iframe'), { src: 'pkhex/index.html?v=13', title: 'PKHeX legality check', hidden: true });
   frame.setAttribute('aria-hidden', 'true'); frame.style.display = 'none';
   document.body.appendChild(frame);
   setTimeout(() => reject(new Error('PKHeX took too long to start. Check your connection and try again.')), 120000);
@@ -70,6 +70,12 @@
  const giftFile = (bytes, name, index) => call('GiftFile', b64(new Uint8Array(bytes)), name || 'save.sav', Number(index) | 0);
  const saveGifts = (bytes, name) => call('SaveGifts', b64(new Uint8Array(bytes)), name || 'save.sav');
  async function showdown(bytes, name, text) { const r = await call('Showdown', b64(new Uint8Array(bytes)), name || 'save.sav', String(text || '')); if (r.ok && r.b64) r.bytes = Uint8Array.from(atob(r.b64), c => c.charCodeAt(0)); return r; }
+ /* Bag and held items (Mega Stones included) for X/Y, ORAS, Sun/Moon, Ultra Sun/Moon and Let's Go (gen67-items.js).
+    items -> { ok, game, pouches:[{type,name,max,slots,items:[{id,count}],legal:[id]}], held:[id], canHold, mons:[{where,
+    species,name,nickname,level,egg,item,stones:[id]}], megas:[{item,itemName,species,name,form}], names:{id:name}, money, maxMoney }
+    setItems(bytes, name, { bag?:[{type,items:[{id,count}]}], held?:[{where,item}], money? }) -> { ok, bytes, notes } */
+ const items = (bytes, name) => call('Items', b64(new Uint8Array(bytes)), name || 'save.sav');
+ async function setItems(bytes, name, change) { const r = await call('SetItems', b64(new Uint8Array(bytes)), name || 'save.sav', JSON.stringify(change)); if (r.ok) r.bytes = Uint8Array.from(atob(r.b64), c => c.charCodeAt(0)); return r; }
  const giftToPk = (f, save) => call('GiftToPk', b64(new Uint8Array(f.bytes)), f.name, save ? b64(new Uint8Array(save.bytes)) : '', save ? save.name : '');
  function save(file) {
   const u = Uint8Array.from(atob(file.b64), c => c.charCodeAt(0));
@@ -93,5 +99,5 @@
  }
  // started early, unseen (loader.js after a first visit), so the first check doesn't wait
  function warm() { if (ready) return; warming = true; boot().catch(() => { ready = null; }); warming = false; }
- globalThis.PKHeXCheck = Object.freeze({ warm, check, make, events, gift, readFile, importPk, exportPk, giftFile, saveGifts, giftToPk, showdown, save, openSave, describe, abovePref, choiceHTML, started: () => !!ready });
+ globalThis.PKHeXCheck = Object.freeze({ warm, check, make, events, gift, readFile, importPk, exportPk, giftFile, saveGifts, giftToPk, showdown, items, setItems, save, openSave, describe, abovePref, choiceHTML, started: () => !!ready });
 })();

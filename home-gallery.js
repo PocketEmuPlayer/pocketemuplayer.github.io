@@ -104,6 +104,8 @@
    const ok = res.filter(r => r && !unread(r)).length, kept = res.filter(r => r && !r.error && r.status === 'Archived only').length;
    const one = res[0], arch = one && globalThis.Librarian && (L.archives || []).find(a => a.id === one.id);
    if (files.length === 1 && arch && !one.error && globalThis.ClassicEditor && ClassicEditor.supports(arch.profile)) { try { if (await ClassicEditor.openArchive(arch.id)) return; } catch (e) { toast(`${files[0].name} is in Transfer Hub, but the editor couldn't open it: ${e.message || e}`, true); return; } }
+   // X/Y, ORAS, Sun/Moon, Ultra Sun/Moon, Let's Go: their bag, held items and Mega Stones open in Inventory (gen67-items.js)
+   if (files.length === 1 && arch && !one.error && globalThis.Gen67Items && Gen67Items.supports(arch.profile)) { try { if (await Gen67Items.openArchive(arch.id)) return; } catch (e) { toast(`${files[0].name} is in Transfer Hub, but its bag couldn't be opened: ${e.message || e}`, true); return; } }
    toast(files.length === 1
     ? one && one.error ? `${files[0].name} wasn't added: ${one.error}`
      : one && one.status === 'Archived only' ? `${files[0].name} isn't a save the site can read${arch && arch.error && !/No current adapter/.test(arch.error) ? ` (${arch.error.replace(/\.$/, '')})` : ''}. It is stored in Transfer Hub only as a file; no Pokémon can be moved from it.`

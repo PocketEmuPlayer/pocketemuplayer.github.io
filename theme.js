@@ -71,9 +71,10 @@
  const route = () => doc.body.dataset.route || '';
  const editorCtx = () => {
   try { const G = globalThis.Gen3Editor; if (G && G.active) return { key: G.theme, mode: 'editor', file: G.name, title: G.label }; } catch {}
+  try { const G = globalThis.Gen67Items; if (G && G.active) return { key: themeKey(G.profile) || 'default', mode: 'editor', file: G.name, title: G.game }; } catch {}
   try { return state && state.filename ? { key: 'unbound', mode: 'editor', file: String(state.filename) } : null; } catch { return null; }
  };
- const openSave = () => { try { if (typeof state !== 'undefined' && state) return true; } catch {} return !!((globalThis.Gen3Editor && Gen3Editor.active) || (globalThis.ClassicEditor && ClassicEditor.active)); };
+ const openSave = () => { try { if (typeof state !== 'undefined' && state) return true; } catch {} return !!((globalThis.Gen3Editor && Gen3Editor.active) || (globalThis.ClassicEditor && ClassicEditor.active) || (globalThis.Gen67Items && Gen67Items.active)); };
  function sync() {
   const r = route();
   const c = (src.pick && src.pick.route === r ? src.pick : null)

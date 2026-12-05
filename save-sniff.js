@@ -162,7 +162,7 @@
  const toast = (msg, bad) => { try { UI.toast(msg, bad); } catch { alert(msg); } };
 
  /* Names a Game Boy, DS or 3DS save using the Transfer Hub readers, or '' when none of them accepts it. */
- const LATER = { dp: 'Pokémon Diamond or Pearl', pt: 'Pokémon Platinum', hgss: 'Pokémon HeartGold or SoulSilver', bw: 'Pokémon Black or White', b2w2: 'Pokémon Black 2 or White 2', xy: 'Pokémon X or Y', oras: 'Pokémon Omega Ruby or Alpha Sapphire', sm: 'Pokémon Sun or Moon', usum: 'Pokémon Ultra Sun or Ultra Moon' };
+ const LATER = { dp: 'Pokémon Diamond or Pearl', pt: 'Pokémon Platinum', hgss: 'Pokémon HeartGold or SoulSilver', bw: 'Pokémon Black or White', b2w2: 'Pokémon Black 2 or White 2', xy: 'Pokémon X or Y', oras: 'Pokémon Omega Ruby or Alpha Sapphire', sm: 'Pokémon Sun or Moon', usum: 'Pokémon Ultra Sun or Ultra Moon', lgpe: 'Pokémon Let’s Go, Pikachu! or Let’s Go, Eevee!' };
  function laterGen(bytes, name) {
   // Game Boy saves (32 KiB, sometimes with an emulator clock footer).
   try {
@@ -172,7 +172,7 @@
    if (g2) return /-c-/.test(g2.id) ? 'Pokémon Crystal' : 'Pokémon Gold or Silver';
   } catch {}
   if (bytes.length < 0x40000) return '';
-  for (const R of [globalThis.Gen4Inspect, globalThis.Gen5Inspect, globalThis.Gen6Inspect, globalThis.Gen7Inspect]) {
+  for (const R of [globalThis.Gen4Inspect, globalThis.Gen5Inspect, globalThis.Gen6Inspect, globalThis.Gen7Inspect, globalThis.Gen7bInspect]) {
    if (!R || typeof R.parse !== 'function') continue;
    try { const p = R.parse(bytes, name); if (p && p.profile) return LATER[p.profile] || `Pokémon (${p.profile})`; } catch {}
   }
